@@ -2,6 +2,8 @@
 
 /* eslint no-process-env: off */
 
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 describe('Clowder V2 dependency endpoint resolution', () => {
@@ -186,7 +188,7 @@ describe('Clowder V2 dependency endpoint resolution', () => {
             process.env.ACG_CONFIG = path.resolve(__dirname, 'test.json');
             const config = require('.');
 
-            expect(config.rbac.host).toBe('https://rbac-service.svc.cluster.local:8443');
+            expect(config.rbac.host).toBe('https://ewgw.example.com:443');
             expect(config.rbac.authenticated).toBe(true);
             expect(config.rbac.caCert).toBeNull();
         });
@@ -196,9 +198,28 @@ describe('Clowder V2 dependency endpoint resolution', () => {
             process.env.ACG_CONFIG = path.resolve(__dirname, 'test.json');
             const config = require('.');
 
-            expect(config.sources.host).toBe('https://sources-api-svc.svc.cluster.local:8443');
+            expect(config.sources.host).toBe('https://ewgw.example.com:443');
             expect(config.sources.authenticated).toBe(true);
             expect(config.sources.caCert).toBeNull();
+        });
+
+        function loadWithRbac (rbac) {
+            const acg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'test.json'), 'utf8'));
+            acg.dependencyEndpoints.v2.rbac.service = rbac;
+            const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'acg-')), 'cdappconfig.json');
+            fs.writeFileSync(file, JSON.stringify(acg));
+            jest.resetModules();
+            process.env.ACG_CONFIG = file;
+            return require('.');
+        }
+
+        test('v2 endpoint without authenticated field throws', () => {
+            expect(() => loadWithRbac({ uri: 'https://ewgw.example.com:443' })).toThrow(/authenticated/);
+        });
+
+        test('in-cluster uri is never authenticated even if authenticated is true', () => {
+            const config = loadWithRbac({ uri: 'http://rbac.ns.svc:8000', authenticated: true });
+            expect(config.rbac.authenticated).toBe(false);
         });
 
         test('non-Clowder path uses env defaults', () => {

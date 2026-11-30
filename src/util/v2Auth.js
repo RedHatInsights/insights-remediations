@@ -18,10 +18,16 @@ async function initCredentials () {
         throw new Error('Kessel SDK not available for V2 bearer auth');
     }
 
-    const discovery = await fetchOIDCDiscovery(config.kessel.oidcIssuerUrl);
+    const {oidcIssuerUrl, clientId, clientSecret} = config.kessel;
+    if (!oidcIssuerUrl || !clientId || !clientSecret) {
+        throw new Error('V2 authenticated endpoint requires KESSEL_AUTH_OIDC_ISSUER, ' +
+            'KESSEL_AUTH_CLIENT_ID and KESSEL_AUTH_CLIENT_SECRET');
+    }
+
+    const discovery = await fetchOIDCDiscovery(oidcIssuerUrl);
     return new OAuth2ClientCredentials({
-        clientId: config.kessel.clientId,
-        clientSecret: config.kessel.clientSecret,
+        clientId,
+        clientSecret,
         tokenEndpoint: discovery.tokenEndpoint
     });
 }

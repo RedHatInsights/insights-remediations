@@ -140,7 +140,7 @@ exports[`Configuration Verify app-common-js function 1`] = `
     "authenticated": true,
     "caCert": null,
     "enforce": true,
-    "host": "https://rbac-service.svc.cluster.local:8443",
+    "host": "https://ewgw.example.com:443",
     "impl": undefined,
     "insecure": false,
   },
@@ -151,7 +151,7 @@ exports[`Configuration Verify app-common-js function 1`] = `
   "sources": {
     "authenticated": true,
     "caCert": null,
-    "host": "https://sources-api-svc.svc.cluster.local:8443",
+    "host": "https://ewgw.example.com:443",
     "impl": undefined,
   },
   "ssg": {

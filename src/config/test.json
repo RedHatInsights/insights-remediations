@@ -80,14 +80,14 @@
     "v2": {
       "rbac": {
         "service": {
-          "uri": "https://rbac-service.svc.cluster.local:8443",
+          "uri": "https://ewgw.example.com:443",
           "authenticated": true,
           "ca_certificate": null
         }
       },
       "sources-api": {
         "svc": {
-          "uri": "https://sources-api-svc.svc.cluster.local:8443",
+          "uri": "https://ewgw.example.com:443",
           "authenticated": true,
           "ca_certificate": null
         }

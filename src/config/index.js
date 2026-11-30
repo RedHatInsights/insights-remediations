@@ -56,6 +56,16 @@ function getV2DependencyEndpoint (loadedConfig, app, deployment) {
     return undefined;
 }
 
+function resolveV2Authenticated (endpoint, name) {
+    if (typeof endpoint.authenticated !== 'boolean') {
+        throw new Error(`[clowder-v2] ${name} endpoint has a uri but no boolean 'authenticated' field`);
+    }
+
+    // in-cluster calls are never authenticated, only the east-west gateway is
+    const inCluster = /\.svc(\.cluster\.local)?$/.test(new URL(endpoint.uri).hostname);
+    return endpoint.authenticated && !inCluster;
+}
+
 function Config() {
     const app_config = (acgConfig) ? new (require('app-common-js').Config)() : null;
 
@@ -276,7 +286,7 @@ function Config() {
         const rbacV2 = getV2DependencyEndpoint(loadedConfig, 'rbac', 'service');
         if (rbacV2) {
             config.rbac.host = rbacV2.uri;
-            config.rbac.authenticated = rbacV2.authenticated || false;
+            config.rbac.authenticated = resolveV2Authenticated(rbacV2, 'rbac/service');
             config.rbac.caCert = rbacV2.ca_certificate || null;
         } else {
             console.warn('[clowder-v2] V2 dependency endpoint for rbac/service not found');
@@ -287,7 +297,7 @@ function Config() {
         const sourcesV2 = getV2DependencyEndpoint(loadedConfig, 'sources-api', 'svc');
         if (sourcesV2) {
             config.sources.host = sourcesV2.uri;
-            config.sources.authenticated = sourcesV2.authenticated || false;
+            config.sources.authenticated = resolveV2Authenticated(sourcesV2, 'sources-api/svc');
             config.sources.caCert = sourcesV2.ca_certificate || null;
         } else {
             console.warn('[clowder-v2] V2 dependency endpoint for sources-api/svc not found');
