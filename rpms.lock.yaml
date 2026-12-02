@@ -4,41 +4,41 @@ lockfileVendor: redhat
 arches:
 - arch: x86_64
   packages:
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.x86_64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 2409671
-    checksum: sha256:f0843e252f7f0cb09737c43f14cadba4375caad6371239da903688beb8caad91
+    size: 2409097
+    checksum: sha256:1e76d6ed7f0c7062222e52f04d8dbb85d823375cecd564aed637cc0cb4cf40c2
     name: nodejs
-    evr: 1:22.23.4-2.module+el9.8.0+25286+62e50b69
-    sourcerpm: nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-docs-22.23.4-2.module+el9.8.0+25286+62e50b69.noarch.rpm
+    evr: 1:22.23.5-1.module+el9.9.0+25405+f3e7a8c4
+    sourcerpm: nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-docs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.noarch.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 9708019
-    checksum: sha256:9b32060ea69d7a11e3a19581c19d51bffeb4d261aa1293b72507a61d23a6939b
+    size: 9715685
+    checksum: sha256:14feb3e1167df727a34da75b000d00df9624a1519dedeb261d7b15653e073826
     name: nodejs-docs
-    evr: 1:22.23.4-2.module+el9.8.0+25286+62e50b69
-    sourcerpm: nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-full-i18n-22.23.4-2.module+el9.8.0+25286+62e50b69.x86_64.rpm
+    evr: 1:22.23.5-1.module+el9.9.0+25405+f3e7a8c4
+    sourcerpm: nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-full-i18n-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 9305017
-    checksum: sha256:889793f414630c95e67a2ebdae42c9590661eff4cb80c6d6771ba41e775ef9e7
+    size: 9304981
+    checksum: sha256:7e9ed441f4dec94a4374046027c207a3e7826b61ccfbad3203fbfcd5d4a7a974
     name: nodejs-full-i18n
-    evr: 1:22.23.4-2.module+el9.8.0+25286+62e50b69
-    sourcerpm: nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-libs-22.23.4-2.module+el9.8.0+25286+62e50b69.x86_64.rpm
+    evr: 1:22.23.5-1.module+el9.9.0+25405+f3e7a8c4
+    sourcerpm: nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/nodejs-libs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 21547267
-    checksum: sha256:b69f40cbb837e1fd9ada17c3ab41d34be4806a26c5737ce54f0889ffa3fcbcc8
+    size: 21474325
+    checksum: sha256:0382fd1c128f86e39bc661aa2187285434ee9b194cfa50e84a425cead1e3df8a
     name: nodejs-libs
-    evr: 1:22.23.4-2.module+el9.8.0+25286+62e50b69
-    sourcerpm: nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/npm-10.9.9-1.22.23.4.2.module+el9.8.0+25286+62e50b69.x86_64.rpm
+    evr: 1:22.23.5-1.module+el9.9.0+25405+f3e7a8c4
+    sourcerpm: nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/n/npm-10.9.9-1.22.23.5.1.module+el9.9.0+25405+f3e7a8c4.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 2621112
-    checksum: sha256:c54b5747674d15e6713aaca58f629b3a26b80f8c20737f99a38e3bab623d0637
+    size: 2620109
+    checksum: sha256:8b44756031d5a5f3cffb27a8ff926fc761757c222b10841ad6cf69da5b2358fb
     name: npm
-    evr: 1:10.9.9-1.22.23.4.2.module+el9.8.0+25286+62e50b69
-    sourcerpm: nodejs-22.23.4-2.module+el9.8.0+25286+62e50b69.src.rpm
+    evr: 1:10.9.9-1.22.23.5.1.module+el9.9.0+25405+f3e7a8c4
+    sourcerpm: nodejs-22.23.5-1.module+el9.9.0+25405+f3e7a8c4.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/o/oniguruma-6.9.6-1.el9.5.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 226331
@@ -69,7 +69,7 @@ arches:
     sourcerpm: openssl-3.5.9-1.el9_9.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/repodata/4d3d66efe7d2a6fa2191e54240e9fb512d93cf65fdfd6c3923fb55ee4205a71d-modules.yaml.gz
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/repodata/78cd894bf32ec96782e815904d1e6daa6ec076025d558c5964f56f7d7c7fd66a-modules.yaml.gz
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 9524
-    checksum: sha256:4d3d66efe7d2a6fa2191e54240e9fb512d93cf65fdfd6c3923fb55ee4205a71d
+    size: 9591
+    checksum: sha256:78cd894bf32ec96782e815904d1e6daa6ec076025d558c5964f56f7d7c7fd66a
