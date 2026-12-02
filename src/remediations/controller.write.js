@@ -114,13 +114,13 @@ async function processNewActions(add) {
 }
 
 // If value_overrides is omitted, leave any existing value alone on update.
-// If value_overrides is null or {}, store null (meaning playbook defaults will be used).
+// If it is {}, store null (playbook defaults).
 function normalizeValueOverrides (valueOverrides) {
     if (valueOverrides === undefined) {
         return undefined;
     }
 
-    if (!valueOverrides || Object.keys(valueOverrides).length === 0) {
+    if (Object.keys(valueOverrides).length === 0) {
         return null;
     }
 
