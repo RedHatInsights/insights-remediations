@@ -248,7 +248,7 @@ exports.patch = errors.async(async function (req, res) {
             attributes: ['id'],
             where: { id, tenant_org_id, created_by: username },
             include: {
-                attributes: ['id', 'issue_id', 'resolution', 'precedence'],
+                attributes: ['id', 'issue_id', 'resolution', 'precedence', 'value_overrides'],
                 model: db.issue
             }
         }, {

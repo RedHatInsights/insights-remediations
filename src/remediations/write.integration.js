@@ -938,6 +938,54 @@ describe('remediations', function () {
             });
         });
 
+        test('preserves value_overrides when PATCH omits them', async () => {
+            const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'test:ping';
+            const valueOverrides = {
+                var_accounts_maximum_age_login_defs: '180'
+            };
+
+            const {body: created} = await request
+            .post('/v1/remediations')
+            .set(auth.testWrite)
+            .send({
+                name: 'Test value_overrides preserved on omit',
+                add: {
+                    issues: [{
+                        id: issueId,
+                        systems,
+                        precedence: 10,
+                        value_overrides: valueOverrides
+                    }]
+                }
+            })
+            .expect(201);
+
+            await request
+            .patch(`/v1/remediations/${created.id}`)
+            .set(auth.testWrite)
+            .send({
+                add: {
+                    issues: [{
+                        id: issueId,
+                        systems,
+                        precedence: 20
+                    }]
+                }
+            })
+            .expect(200);
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: created.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.precedence).toBe(20);
+            expect(stored.value_overrides).toEqual(valueOverrides);
+        });
+
         test('400s if unexpected property is provided', async () => {
             const {id, header} = reqId();
 
