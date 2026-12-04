@@ -76,6 +76,24 @@
     "hostname": "ff-server.server.example.com",
     "port": 4242
   },
+  "dependencyEndpoints": {
+    "v2": {
+      "rbac": {
+        "service": {
+          "uri": "https://ewgw.example.com:443",
+          "authenticated": true,
+          "ca_certificate": null
+        }
+      },
+      "sources-api": {
+        "svc": {
+          "uri": "https://ewgw.example.com:443",
+          "authenticated": true,
+          "ca_certificate": null
+        }
+      }
+    }
+  },
   "endpoints": [
     {
       "name": "endpoint1",
