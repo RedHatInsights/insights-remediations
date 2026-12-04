@@ -1,6 +1,6 @@
 'use strict';
 
-module.exports = (sequelize, {INTEGER, STRING, UUID}) => {
+module.exports = (sequelize, {INTEGER, STRING, UUID, JSONB}) => {
     const Issue = sequelize.define('issue', {
         id: {
             type: INTEGER,
@@ -21,6 +21,11 @@ module.exports = (sequelize, {INTEGER, STRING, UUID}) => {
         },
         precedence: {
             type: INTEGER,
+            allowNull: true,
+            defaultValue: null
+        },
+        value_overrides: {
+            type: JSONB,
             allowNull: true,
             defaultValue: null
         }
