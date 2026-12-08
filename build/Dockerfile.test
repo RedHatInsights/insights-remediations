@@ -1,1 +1,1 @@
-FROM registry.access.redhat.com/ubi9/ubi-minimal:9.8-1793578971 AS base
+FROM registry.access.redhat.com/ubi10/ubi-minimal:10.3-1796082554 AS base
