@@ -113,35 +113,59 @@ async function processNewActions(add) {
     return systemsById;
 }
 
+// If value_overrides is omitted, leave any existing value alone on update.
+// If it is {}, store null (playbook defaults).
+function normalizeValueOverrides (valueOverrides) {
+    if (valueOverrides === undefined) {
+        return undefined;
+    }
+
+    if (Object.keys(valueOverrides).length === 0) {
+        return null;
+    }
+
+    return valueOverrides;
+}
+
 async function storeNewActions (remediation, add, transaction) {
     // need to diff against existing issues as postgresql does not have ON CONFLICT UPDATE implemented yet
     const existingIssuesById = _.keyBy(remediation.issues, 'issue_id');
     const toCreate = add.issues.filter(issue => !existingIssuesById[issue.id]);
     const toUpdate = add.issues.filter(issue => {
         const existing = existingIssuesById[issue.id];
-        // update if resolution or precedence changed
+        const nextOverrides = normalizeValueOverrides(issue.value_overrides);
+        // update if resolution, precedence, or value_overrides changed
         return existing && (
             (issue.resolution && issue.resolution !== existing.resolution) ||
-            (issue.precedence !== undefined && issue.precedence !== existing.precedence)
+            (issue.precedence !== undefined && issue.precedence !== existing.precedence) ||
+            (nextOverrides !== undefined && !_.isEqual(nextOverrides, existing.value_overrides ?? null))
         );
     });
 
-    await P.all(toUpdate.map(issue => db.issue.update({
-        resolution: issue.resolution || existingIssuesById[issue.id].resolution,
-        precedence: issue.precedence !== undefined ? issue.precedence : existingIssuesById[issue.id].precedence
-    }, {
-        where: {
-            remediation_id: remediation.id,
-            issue_id: issue.id
-        },
-        transaction
-    })));
+    await P.all(toUpdate.map(issue => {
+        const nextOverrides = normalizeValueOverrides(issue.value_overrides);
+
+        return db.issue.update({
+            resolution: issue.resolution || existingIssuesById[issue.id].resolution,
+            precedence: issue.precedence !== undefined ? issue.precedence : existingIssuesById[issue.id].precedence,
+            value_overrides: nextOverrides !== undefined ?
+                nextOverrides :
+                (existingIssuesById[issue.id].value_overrides ?? null)
+        }, {
+            where: {
+                remediation_id: remediation.id,
+                issue_id: issue.id
+            },
+            transaction
+        });
+    }));
 
     const newIssues = await db.issue.bulkCreate(toCreate.map(issue => ({
         remediation_id: remediation.id,
         issue_id: issue.id,
         resolution: issue.resolution,
-        precedence: issue.precedence ?? null
+        precedence: issue.precedence ?? null,
+        value_overrides: normalizeValueOverrides(issue.value_overrides) ?? null
     })), {
         transaction,
         returning: true
@@ -224,7 +248,7 @@ exports.patch = errors.async(async function (req, res) {
             attributes: ['id'],
             where: { id, tenant_org_id, created_by: username },
             include: {
-                attributes: ['id', 'issue_id', 'resolution', 'precedence'],
+                attributes: ['id', 'issue_id', 'resolution', 'precedence', 'value_overrides'],
                 model: db.issue
             }
         }, {

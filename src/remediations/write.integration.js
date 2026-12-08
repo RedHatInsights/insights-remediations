@@ -758,8 +758,12 @@ describe('remediations', function () {
         });
 
 
-        test('accepts optional value_overrides on create issues', async () => {
+        test('stores value_overrides on create issues', async () => {
             const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_autofs_disabled';
+            const valueOverrides = {
+                var_accounts_maximum_age_login_defs: '180'
+            };
 
             const {body} = await request
             .post('/v1/remediations')
@@ -768,22 +772,30 @@ describe('remediations', function () {
                 name: 'Test value_overrides accepted',
                 add: {
                     issues: [{
-                        id: 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_autofs_disabled',
+                        id: issueId,
                         resolution: 'fix',
                         systems,
-                        value_overrides: {
-                            var_accounts_maximum_age_login_defs: '180'
-                        }
+                        value_overrides: valueOverrides
                     }]
                 }
             })
             .expect(201);
 
             body.should.have.property('id');
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: body.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.value_overrides).toEqual(valueOverrides);
         });
 
-        test('accepts empty value_overrides object on create issues', async () => {
+        test('stores null for empty value_overrides on create', async () => {
             const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_autofs_disabled';
 
             const {body} = await request
             .post('/v1/remediations')
@@ -792,7 +804,7 @@ describe('remediations', function () {
                 name: 'Test empty value_overrides',
                 add: {
                     issues: [{
-                        id: 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_autofs_disabled',
+                        id: issueId,
                         resolution: 'fix',
                         systems,
                         value_overrides: {}
@@ -802,6 +814,15 @@ describe('remediations', function () {
             .expect(201);
 
             body.should.have.property('id');
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: body.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.value_overrides).toBeNull();
         });
 
         test('400s when value_overrides values are not strings', async () => {
@@ -830,8 +851,12 @@ describe('remediations', function () {
             body.errors[0].code.should.match(/openapi\.requestValidation/);
         });
 
-        test('accepts value_overrides on PATCH add issues', async () => {
+        test('stores value_overrides on PATCH add issues', async () => {
             const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_rsyslog_enabled';
+            const valueOverrides = {
+                var_accounts_maximum_age_login_defs: '90'
+            };
 
             const {body: created} = await request
             .post('/v1/remediations')
@@ -845,8 +870,53 @@ describe('remediations', function () {
             .send({
                 add: {
                     issues: [{
-                        id: 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_rsyslog_enabled',
+                        id: issueId,
                         resolution: 'fix',
+                        systems,
+                        value_overrides: valueOverrides
+                    }]
+                }
+            })
+            .expect(200);
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: created.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.value_overrides).toEqual(valueOverrides);
+        });
+
+        test('updates value_overrides on existing issue via PATCH', async () => {
+            const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'test:ping';
+
+            const {body: created} = await request
+            .post('/v1/remediations')
+            .set(auth.testWrite)
+            .send({
+                name: 'Test value_overrides update',
+                add: {
+                    issues: [{
+                        id: issueId,
+                        systems,
+                        value_overrides: {
+                            var_accounts_maximum_age_login_defs: '180'
+                        }
+                    }]
+                }
+            })
+            .expect(201);
+
+            await request
+            .patch(`/v1/remediations/${created.id}`)
+            .set(auth.testWrite)
+            .send({
+                add: {
+                    issues: [{
+                        id: issueId,
                         systems,
                         value_overrides: {
                             var_accounts_maximum_age_login_defs: '90'
@@ -855,6 +925,65 @@ describe('remediations', function () {
                 }
             })
             .expect(200);
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: created.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.value_overrides).toEqual({
+                var_accounts_maximum_age_login_defs: '90'
+            });
+        });
+
+        test('preserves value_overrides when PATCH omits them', async () => {
+            const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'test:ping';
+            const valueOverrides = {
+                var_accounts_maximum_age_login_defs: '180'
+            };
+
+            const {body: created} = await request
+            .post('/v1/remediations')
+            .set(auth.testWrite)
+            .send({
+                name: 'Test value_overrides preserved on omit',
+                add: {
+                    issues: [{
+                        id: issueId,
+                        systems,
+                        precedence: 10,
+                        value_overrides: valueOverrides
+                    }]
+                }
+            })
+            .expect(201);
+
+            await request
+            .patch(`/v1/remediations/${created.id}`)
+            .set(auth.testWrite)
+            .send({
+                add: {
+                    issues: [{
+                        id: issueId,
+                        systems,
+                        precedence: 20
+                    }]
+                }
+            })
+            .expect(200);
+
+            const stored = await db.issue.findOne({
+                where: {
+                    remediation_id: created.id,
+                    issue_id: issueId
+                }
+            });
+
+            expect(stored.precedence).toBe(20);
+            expect(stored.value_overrides).toEqual(valueOverrides);
         });
 
         test('400s if unexpected property is provided', async () => {
