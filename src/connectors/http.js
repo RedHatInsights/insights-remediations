@@ -64,6 +64,8 @@ function saveCachedEntry (redis, key, etag, body) {
     }));
 }
 
+// Reviewed for post-quantum-unsafe cryptographic algorithms: hashing here is used only to
+// generate Redis cache keys and is not used for any cryptographic purpose.  [See RHINENG-33327]
 async function run (options, useCache = false, metrics = false, responseTransformer = res => res.body) {
     if (!useCache || !config.redis.enabled || cache.get().status !== 'ready') {
         metrics && metrics.miss.inc();
