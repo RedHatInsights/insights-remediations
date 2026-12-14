@@ -851,6 +851,32 @@ describe('remediations', function () {
             body.errors[0].code.should.match(/openapi\.requestValidation/);
         });
 
+        test('400s when value_overrides keys do not match var_*', async () => {
+            const {header} = reqId();
+            const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+
+            const {body} = await request
+            .post('/v1/remediations')
+            .set(header)
+            .set(auth.testWrite)
+            .send({
+                name: 'Test invalid value_overrides key',
+                add: {
+                    issues: [{
+                        id: 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_autofs_disabled',
+                        resolution: 'fix',
+                        systems,
+                        value_overrides: {
+                            accounts_maximum_age_login_defs: '180'
+                        }
+                    }]
+                }
+            })
+            .expect(400);
+
+            body.errors[0].code.should.equal('SequelizeDatabaseError');
+        });
+
         test('stores value_overrides on PATCH add issues', async () => {
             const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
             const issueId = 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_service_rsyslog_enabled';
