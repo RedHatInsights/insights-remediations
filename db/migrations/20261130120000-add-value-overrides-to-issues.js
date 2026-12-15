@@ -10,18 +10,8 @@ module.exports = {
             }
         );
 
-        // NULL (no overrides) or a JSON object (not array/string/number).
-        await q.sequelize.query(`
-            ALTER TABLE remediation_issues
-            ADD CONSTRAINT remediation_issues_value_overrides_is_object
-            CHECK (
-                value_overrides IS NULL
-                OR jsonb_typeof(value_overrides) = 'object'
-            )
-        `);
-
-        // NULL, or an object whose values are strings and whose keys match var_*.
-        // jsonb_path_exists is a function call. CHECK cannot contain a subquery (jsonb_each).
+        // NULL or a JSON object (not an array, string, or number) whose keys match var_* and whose values are strings.
+        // Had to use jsonb_path_exists because a CHECK cannot contain a subquery like jsonb_each.
         await q.sequelize.query(`
             ALTER TABLE remediation_issues
             ADD CONSTRAINT remediation_issues_value_overrides_entries
@@ -42,10 +32,6 @@ module.exports = {
         await q.sequelize.query(`
             ALTER TABLE remediation_issues
             DROP CONSTRAINT IF EXISTS remediation_issues_value_overrides_entries
-        `);
-        await q.sequelize.query(`
-            ALTER TABLE remediation_issues
-            DROP CONSTRAINT IF EXISTS remediation_issues_value_overrides_is_object
         `);
         await q.removeColumn('remediation_issues', 'value_overrides');
     }
