@@ -1,7 +1,7 @@
 'use strict';
 
 const erratumPlayAggregator = require('./erratumPlayAggregator');
-const ErratumPlay = require('./plays/ErratumPlay');
+const erratumPlayTypes = require('./plays/erratumPlayTypes');
 
 function buildErratumPlay (issue, issueType, hosts) {
     const id = {full: `erratum:${issue}|fix`, issue};
@@ -14,7 +14,8 @@ function buildErratumPlay (issue, issueType, hosts) {
         render: () => ''
     };
 
-    return new ErratumPlay(id, hosts, resolution, `Fixes ${issue}`);
+    const ErratumPlayType = erratumPlayTypes.forIssueType(issueType);
+    return new ErratumPlayType(id, hosts, resolution, `Fixes ${issue}`);
 }
 
 describe('erratumPlayAggregator', () => {
@@ -32,12 +33,9 @@ describe('erratumPlayAggregator', () => {
         expect(result[0].issues).toBe('--advisory RHSA-2024:0001 --advisory RHSA-2024:0002');
     });
 
-    // RHINENG-34014: erratumPlayAggregator only partitions plays into "cve" and
-    // "everything else" buckets, so plays with different non-cve issueTypes
-    // (e.g. erratum vs. package) targeting the same hosts get grouped together
-    // and merged into a single AggregatedErratumPlay. That merged play picks
-    // its template/format from plays[0].issueType only, silently mis-rendering
-    // every play of the other issueType.
+    // RHINENG-34014: plays of different issueTypes (e.g. erratum vs. package)
+    // targeting the same hosts must stay independent instead of being merged
+    // into a single play that renders with the wrong template/command format.
     test('does not aggregate plays of different issueTypes targeting the same hosts', () => {
         const hosts = ['host1'];
         const erratumPlay = buildErratumPlay('RHSA-2024:0001', 'erratum', hosts);

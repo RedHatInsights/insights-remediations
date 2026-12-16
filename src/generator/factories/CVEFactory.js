@@ -3,7 +3,7 @@
 const trace = require('../../util/trace');
 const issues = require('../../issues');
 const errors = require('../../errors');
-const ErratumPlay = require('../plays/ErratumPlay');
+const erratumPlayTypes = require('../plays/erratumPlayTypes');
 const Factory = require('./Factory');
 
 module.exports = class CVEFactory extends Factory {
@@ -25,7 +25,8 @@ module.exports = class CVEFactory extends Factory {
         trace.event(`Disambiguated resolution.`);
 
         trace.event('Create erratum play...');
-        const result = new ErratumPlay(id, hosts, disambiguatedResolution, disambiguatedResolution.description);
+        const ErratumPlayType = erratumPlayTypes.forIssueType(disambiguatedResolution.issueType);
+        const result = new ErratumPlayType(id, hosts, disambiguatedResolution, disambiguatedResolution.description);
 
         trace.leave();
         return result;
