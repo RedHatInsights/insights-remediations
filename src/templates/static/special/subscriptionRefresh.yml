@@ -1,10 +1,31 @@
+# Runs 'subscription-manager refresh' for template-managed systems to avoid update failures due to
+# stale subscription data
 - name: refresh subscription-manager
   hosts: "@@HOSTS@@"
   become: true
   gather_facts: false
   vars:
     insights_signature_exclude: /hosts,/vars/insights_signature
-    insights_signature: ""
+    insights_signature: !!binary |
+      TFMwdExTMUNSVWRKVGlCUVIxQWdVMGxIVGtGVVZWSkZMUzB0TFMwS0NtbFJTV05DUVVGQ1EwRkJS
+      MEpSU25KS1JXVm5RVUZ2U2tWTmRuYzFPRVFyYWpWd1RsZ3dORkZCUzA4NWQzUkxRMlIyYjJoU2R5
+      OW9LM2RyZHpablZUSUtOakZTVmxNeFZFVjJkaTkzZEZkMFlWazNXWFF2ZDB0U1lURmliazkzUWxs
+      M2JXTjJkMWszVTI5cFRFcFpOMkYwUlVaTlNGTnFNVGh5UVd0NlRuWklXZ3B2YjNFMVZHWmtWMmRt
+      TkdSSlFWQjBSWFl4YzJ4aFExTlZRVlV6YzBsQmFIbzVNbU5ETWxOeWQxVnhjVWhSTURKUVpHNVha
+      a2t4ZWt0alowWnZVa1I1Q2xWeVN6ZFhWa2MzYkhJMWJrSk5jMVYwVnl0amEybEllazh5T1RFcldI
+      ZGpUWGRZYVRsNkwzWmlhaTh6U1VkdlRFbzVNMGRrZHpKQlVFNWxjMmRtTUVRS1kzTjFjazVoUzBr
+      clZXaG1ZWFJTVWtwbFEwWmtRbWRDUW1KamIzQkVlRGdyYXpVNVNEQkVUa3hyYUU5Mk1ucERjRTFX
+      YVRsaGF6bHBRMFJKYjNkMGFRb3lWeTlVUXpoak0xRXhiVEl2U2xKSWN6QkRkakZQVFU0NFIxSnhT
+      VEJ5WldSNGRtRjZiekJNU2xONVUyUXhRVGRaYVRGMVNHWXpMMFJOYm1SemJYQjRDa2cyZUVKUldt
+      RktVeXRzU3pOWVQxQkplSEZ0TjBGT2RGcEZWMFkyUjFSNlJYSXdla3BPUzFCcmJGSkNiM0pPTlVo
+      d2IzRTNVMU14Y0VSRGJ6SjNPVmdLYW5salpuZFpUMUpaVVhoaGFHeDBOMFo2UVUwMFdGVmlVRWcx
+      ZGpaM1NIQlBhRlpoTkM5VFZFaEVTeXRXTTJwbksyVklNM2RLWXpGTlZFNHhMM0F2VVFwV1lYZEZV
+      V05oVVhSRFMyUkxaWFZrTkZwbUwwZENiUzlRZWtaeWJtVTRUR3hUZUZsRVEweHhOMjlIVlRkMGMy
+      SmlPWFVyVW00eFpFTnlTM04xVEdWUUNqSjRlRVpwU1VsQ2IyWlliRVJKTTJaUlRrOVhiVlpPVEhO
+      NmRFSTRiRXBxWld4aU5XTnRVbE5PZGtaaVJtZG9OMGM1ZUhWWVRESTJiRWhoYXpGTU9EQUtiRlJo
+      V0ZsTFNYUTRhaXQwY0ZCMGN6ZHRSWEowWldweFpIWTBLMDV3VjNaWE0xcHZiM0ZvTnpSNU4yTlJk
+      QzlrWjFSV1F6RmpkM0Y2V1dobVlsTmxVQXA1V21aRE5VODBWa0pzY3psMlVFcHlOMEpRYmdvOWFX
+      Vm9ZZ290TFMwdExVVk9SQ0JRUjFBZ1UwbEhUa0ZVVlZKRkxTMHRMUzBL
   tasks:
     - name: refresh subscription-manager
       command: subscription-manager refresh
