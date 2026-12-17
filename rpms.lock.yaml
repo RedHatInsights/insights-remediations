@@ -69,7 +69,7 @@ arches:
     sourcerpm: openssl-3.5.10-1.el9_9.src.rpm
   source: []
   module_metadata:
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/repodata/029f21c642db76467f571b745976bd6da07146253e4f9a2d3fefa759e83e6860-modules.yaml.gz
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/repodata/5e73ffc4cff1a071bdc619e3fdb7eb3b9fa8a3aec3112e4e6d1becbe2466bbca-modules.yaml.gz
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 9696
-    checksum: sha256:029f21c642db76467f571b745976bd6da07146253e4f9a2d3fefa759e83e6860
+    checksum: sha256:5e73ffc4cff1a071bdc619e3fdb7eb3b9fa8a3aec3112e4e6d1becbe2466bbca
