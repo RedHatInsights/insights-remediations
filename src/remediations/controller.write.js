@@ -114,13 +114,13 @@ async function processNewActions(add) {
 }
 
 // If value_overrides is omitted, leave any existing value alone on update.
-// If it is {}, store null (playbook defaults).
+// If it is {} or null, store null (playbook defaults).
 function normalizeValueOverrides (valueOverrides) {
     if (valueOverrides === undefined) {
         return undefined;
     }
 
-    if (Object.keys(valueOverrides).length === 0) {
+    if (_.isEmpty(valueOverrides)) {
         return null;
     }
 
@@ -133,23 +133,23 @@ async function storeNewActions (remediation, add, transaction) {
     const toCreate = add.issues.filter(issue => !existingIssuesById[issue.id]);
     const toUpdate = add.issues.filter(issue => {
         const existing = existingIssuesById[issue.id];
-        const nextOverrides = normalizeValueOverrides(issue.value_overrides);
+        const newOverrides = normalizeValueOverrides(issue.value_overrides);
         // update if resolution, precedence, or value_overrides changed
         return existing && (
             (issue.resolution && issue.resolution !== existing.resolution) ||
             (issue.precedence !== undefined && issue.precedence !== existing.precedence) ||
-            (nextOverrides !== undefined && !_.isEqual(nextOverrides, existing.value_overrides ?? null))
+            (newOverrides !== undefined && !_.isEqual(newOverrides, existing.value_overrides ?? null))
         );
     });
 
     await P.all(toUpdate.map(issue => {
-        const nextOverrides = normalizeValueOverrides(issue.value_overrides);
+        const newOverrides = normalizeValueOverrides(issue.value_overrides);
 
         return db.issue.update({
             resolution: issue.resolution || existingIssuesById[issue.id].resolution,
             precedence: issue.precedence !== undefined ? issue.precedence : existingIssuesById[issue.id].precedence,
-            value_overrides: nextOverrides !== undefined ?
-                nextOverrides :
+            value_overrides: newOverrides !== undefined ?
+                newOverrides :
                 (existingIssuesById[issue.id].value_overrides ?? null)
         }, {
             where: {
