@@ -29,7 +29,7 @@ describe('ComplianceFactory.applyValueOverrides', function () {
             var_accounts_password_minlen_login_defs: '180'
         }, 'ssg:test');
 
-        expect(result).toContain("var_accounts_password_minlen_login_defs: '180'");
+        expect(result).toContain('var_accounts_password_minlen_login_defs: "180"');
         expect(result).toContain('@@HOSTS@@');
         expect(result).not.toContain("var_accounts_password_minlen_login_defs: '8'");
     });
@@ -41,7 +41,7 @@ describe('ComplianceFactory.applyValueOverrides', function () {
             var_missing: 'x'
         }, 'ssg:issue');
 
-        expect(result).toContain("var_accounts_password_minlen_login_defs: '90'");
+        expect(result).toContain('var_accounts_password_minlen_login_defs: "90"');
         expect(result).toContain('var_not_excluded: keep');
         expect(result).not.toContain('var_missing');
         expect(result).not.toContain('nope');
@@ -53,5 +53,24 @@ describe('ComplianceFactory.applyValueOverrides', function () {
         }, 'ssg:issue');
 
         expect(result).toBe(TEMPLATE);
+    });
+
+    test('encodes multiline values as a single YAML line', () => {
+        const result = applyValueOverrides(TEMPLATE, {
+            var_accounts_password_minlen_login_defs: 'line1\nline2'
+        }, 'ssg:issue');
+
+        expect(result).toContain('var_accounts_password_minlen_login_defs: "line1\\nline2"');
+        expect(result.split('\n').some(line => line.includes('var_accounts_password_minlen_login_defs:'))).toBe(true);
+    });
+
+    test('skips Jinja expressions in values', () => {
+        expect(applyValueOverrides(TEMPLATE, {
+            var_accounts_password_minlen_login_defs: "{{ lookup('pipe', 'id') }}"
+        }, 'ssg:issue')).toBe(TEMPLATE);
+
+        expect(applyValueOverrides(TEMPLATE, {
+            var_accounts_password_minlen_login_defs: '{% raw %}x{% endraw %}'
+        }, 'ssg:issue')).toBe(TEMPLATE);
     });
 });

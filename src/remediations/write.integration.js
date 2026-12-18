@@ -594,7 +594,7 @@ describe('remediations', function () {
             .set(auth.testWrite)
             .expect(200);
 
-            expect(playbookYaml).toContain("var_accounts_password_minlen_login_defs: '180'");
+            expect(playbookYaml).toContain('var_accounts_password_minlen_login_defs: "180"');
             expect(playbookYaml).toContain('var_not_excluded: keep');
             expect(playbookYaml).not.toContain('var_missing');
             expect(playbookYaml).not.toContain('nope');

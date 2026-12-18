@@ -7,8 +7,10 @@ const ResolutionPlay = require('../plays/ResolutionPlay');
 const Factory = require('./Factory');
 
 // Replace one existing "key: value" line. Leaves the rest of the signed snippet unchanged.
+// Do not reject newlines: some SSG values (e.g. login banners) include them. JSON.stringify
+// keeps the replacement on one YAML line so the signed template shape stays intact.
 function replaceVarLine (template, key, value) {
-    const quoted = `'${value.replace(/'/g, '\'\'')}'`;
+    const encoded = JSON.stringify(value);
     const lines = template.split('\n');
     let replaced = false;
 
@@ -16,7 +18,7 @@ function replaceVarLine (template, key, value) {
         const match = /^([ \t]*)([A-Za-z0-9_]+):[ \t]*.*$/.exec(line);
         if (!replaced && match && match[2] === key) {
             replaced = true;
-            return `${match[1]}${key}: ${quoted}`;
+            return `${match[1]}${key}: ${encoded}`;
         }
 
         return line;
@@ -62,6 +64,11 @@ function applyValueOverrides (templateString, valueOverrides, issueId) {
     for (const [key, value] of Object.entries(valueOverrides)) {
         if (typeof value !== 'string') {
             log.warn({ issue_id: issueId, var: key }, `Skipping tailored value for ${key} on issue ${issueId}: value is not a string.`);
+            continue;
+        }
+
+        if (value.includes('{{') || value.includes('{%')) {
+            log.warn({ issue_id: issueId, var: key }, `Skipping tailored value for ${key} on issue ${issueId}: Jinja expressions are not allowed.`);
             continue;
         }
 
