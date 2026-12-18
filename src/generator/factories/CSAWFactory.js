@@ -4,7 +4,7 @@ const issues = require('../../issues');
 const errors = require('../../errors');
 const Factory = require('./Factory');
 const ResolutionPlay = require('../plays/ResolutionPlay');
-const ErratumPlay = require('../plays/ErratumPlay');
+const erratumPlayTypes = require('../plays/erratumPlayTypes');
 const ErratumResolution = require('../../resolutions/ErratumResolution');
 const trace = require('../../util/trace');
 
@@ -29,7 +29,8 @@ module.exports = class CVEFactory extends Factory {
         trace.event(`Disambiguated resolution: ${JSON.stringify(disambiguatedResolution)}`);
 
         if (ErratumResolution.isErratumResolution(disambiguatedResolution)) {
-            const result = new ErratumPlay(id, hosts, disambiguatedResolution, disambiguatedResolution.description);
+            const ErratumPlayType = erratumPlayTypes.forIssueType(disambiguatedResolution.issueType);
+            const result = new ErratumPlayType(id, hosts, disambiguatedResolution, disambiguatedResolution.description);
             trace.event(`Returning Erratum play: ${JSON.stringify(result)}`);
             return result;
         }
