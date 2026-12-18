@@ -757,6 +757,7 @@ describe('resolveSystems', function () {
 
     const system1Id = '68799a02-8be9-11e8-9eb6-529269fb1459';
     const system2Id = '936ef48c-8f05-11e8-9eb6-529269fb1459';
+    const system3Id = '53fbcd90-9c8f-11e8-98d0-529269fb1459';
     const missingSystemId = '00000000-0000-0000-0000-000000000000';
 
     let queriesStub;
@@ -827,8 +828,25 @@ describe('resolveSystems', function () {
         const result = await controller.resolveSystems(issues, false);
 
         result[0].hosts.should.deepEqual(['host1.example.com']);
-        result[0].systems.should.deepEqual([system1Id, missingSystemId]);
+        result[0].systems.should.deepEqual([{id: system1Id, host: 'host1.example.com'}]);
         queriesStub.calledOnceWith([system1Id, missingSystemId], false, true).should.equal(true);
+    });
+
+    test('keeps systems and hosts correctly paired when a system in the middle is unresolved', async () => {
+        const issues = [{ id: 'test:ping', systems: [system1Id, missingSystemId, system3Id] }];
+
+        queriesStub.resolves({
+            [system1Id]: { id: system1Id, hostname: 'host1.example.com', ansible_host: null, display_name: 'Host 1' },
+            [system3Id]: { id: system3Id, hostname: 'host3.example.com', ansible_host: null, display_name: 'Host 3' }
+        });
+
+        const result = await controller.resolveSystems(issues, false);
+
+        result[0].systems.should.deepEqual([
+            {id: system1Id, host: 'host1.example.com'},
+            {id: system3Id, host: 'host3.example.com'}
+        ]);
+        result[0].hosts.should.deepEqual(['host1.example.com', 'host3.example.com']);
     });
 
     test('removes issues with no systems when strict=false', async () => {
