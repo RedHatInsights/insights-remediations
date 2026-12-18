@@ -44,6 +44,7 @@ exports.playbookPipeline = async function ({issues, auto_reboot = true}, remedia
     const patchmanSystemIds = _(issues)
         .filter(i => i.id.app === 'patch-advisory')
         .flatMap('systems')
+        .map('id')
         .uniq()
         .value();
 
@@ -56,8 +57,8 @@ exports.playbookPipeline = async function ({issues, auto_reboot = true}, remedia
 
     const systemIdToHostMap = new Map();
     issues.forEach(issue => {
-        issue.systems.forEach((systemId, index) => {
-            systemIdToHostMap.set(systemId, issue.hosts[index]);
+        issue.systems.forEach(({id, host}) => {
+            systemIdToHostMap.set(id, host);
         });
     });
 
@@ -151,16 +152,18 @@ exports.generate = errors.async(async function (req, res) {
 /**
  * Resolves system IDs to hostnames by first checking the local systems table,
  * then falling back to Inventory for any missing systems.
- * Does not mutate the issue objects passed in; returns new issue objects with a `hosts` property
- * containing the resolved hostnames.
+ * Does not mutate the issue objects passed in; returns new issue objects whose `systems` array
+ * is replaced with `{id, host}` pairs (pruned to systems that actually resolved), and whose
+ * `hosts` property is the corresponding list of resolved hostnames.
  *
  * @param {Array} issues - Array of issue objects, each containing a `systems` array of system IDs
  * @param {boolean} strict - Controls error handling for missing systems:
  *   - true (default): Throws UNKNOWN_SYSTEM error if any system ID is not found
  *   - false: Filters out missing systems from hosts and removes issues with no valid systems/hosts
  *
- * Returns a new array of new issue objects with `hosts` added. Issues with no valid hosts are
- * removed (strict=false only). Systems fetched from Inventory are stored locally for future lookups.
+ * Returns a new array of new issue objects with `systems` ({id, host} pairs) and `hosts` added.
+ * Issues with no valid hosts are removed (strict=false only). Systems fetched from Inventory are
+ * stored locally for future lookups.
  */
 exports.resolveSystems = async function (issues, strict = true) {
     trace.enter('generator.controller.resolveSystems');
@@ -181,17 +184,23 @@ exports.resolveSystems = async function (issues, strict = true) {
         throw e;
     }
 
-    // Build issue.hosts from resolved system ids: ansible_host → hostname → system id
+    // Build issue.systems/issue.hosts from resolved system ids: ansible_host → hostname → system id
     // Skip system ids that weren't found in the local systems table or Inventory
     // Construct new issue objects rather than mutating the ones passed in
     trace.event('Filter systems and map to hosts...');
-    issues = issues.map(issue => ({
-        ...issue,
-        // eslint-disable-next-line security/detect-object-injection
-        hosts: issue.systems
+    issues = issues.map(issue => {
+        const resolvedSystems = issue.systems
+            // eslint-disable-next-line security/detect-object-injection
             .filter(id => id in systems)
-            .map(id => systems[id].ansible_host || systems[id].hostname || id)
-    }));
+            // eslint-disable-next-line security/detect-object-injection
+            .map(id => ({id, host: systems[id].ansible_host || systems[id].hostname || id}));
+
+        return {
+            ...issue,
+            systems: resolvedSystems,
+            hosts: resolvedSystems.map(({host}) => host)
+        };
+    });
 
     // Remove issues that have no issue.hosts after filtering
     // For strict=true this is a no-op since no systems should have been filtered out
