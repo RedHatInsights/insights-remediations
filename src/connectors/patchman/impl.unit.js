@@ -80,6 +80,34 @@ describe('patchman impl', function () {
         result.has('53fbcd90-9c8f-11e8-98d0-529269fb1459').should.be.true();
     });
 
+    test('chunks requests when system id list exceeds the page size', async function () {
+        const stub = base.getSandbox().stub(request, 'run');
+        stub.onCall(0).resolves({
+            statusCode: 200,
+            body: { data: [{ id: 'chunk1-system', type: 'system' }] },
+            headers: {}
+        });
+        stub.onCall(1).resolves({
+            statusCode: 200,
+            body: { data: [{ id: 'chunk2-system', type: 'system' }] },
+            headers: {}
+        });
+
+        const systemIds = Array.from({length: 150}, (_, i) => `system-${i}`);
+        const result = await impl.getTemplateSystemIds(systemIds);
+
+        stub.callCount.should.equal(2);
+        const [firstChunkUri] = stub.args[0];
+        const [secondChunkUri] = stub.args[1];
+        decodeURIComponent(firstChunkUri.uri).should.containEql(`in:${systemIds.slice(0, 100).join(',')}`);
+        decodeURIComponent(secondChunkUri.uri).should.containEql(`in:${systemIds.slice(100).join(',')}`);
+
+        result.should.be.an.instanceOf(Set);
+        result.size.should.equal(2);
+        result.has('chunk1-system').should.be.true();
+        result.has('chunk2-system').should.be.true();
+    });
+
     test('returns empty Set when no systems are template-managed', async function () {
         base.getSandbox().stub(request, 'run').resolves({
             statusCode: 200,

@@ -2,7 +2,8 @@
 
 const assert = require('assert');
 const _ = require('lodash');
-const { host, revalidationInterval } = require('../../config').patchman;
+const P = require('bluebird');
+const { host, revalidationInterval, systemIdBatchSize } = require('../../config').patchman;
 const URI = require('urijs');
 const Connector = require('../Connector');
 const StatusCodeError = require('../StatusCodeError');
@@ -44,6 +45,12 @@ module.exports = new class extends Connector {
     }
 
     async getTemplateSystemIds (systemIds) {
+        if (systemIds.length > systemIdBatchSize) {
+            const chunks = _.chunk(systemIds, systemIdBatchSize);
+            const results = await P.map(chunks, chunk => this.getTemplateSystemIds(chunk));
+            return new Set(results.flatMap(ids => Array.from(ids)));
+        }
+
         const uri = new URI(host);
         uri.path('/api/patch/v3/systems');
         uri.search({
