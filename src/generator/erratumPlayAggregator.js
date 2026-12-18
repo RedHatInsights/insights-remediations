@@ -4,12 +4,26 @@ const _ = require('lodash');
 const ErratumPlay = require('./plays/ErratumPlay');
 const AggregatedErratumPlay = require('./plays/AggregatedErrataPlay');
 
+// groups by the constructor reference itself (not play.constructor.name) so that
+// renamed/minified classes or name collisions can't merge genuinely different play types
+function groupByConstructor (plays) {
+    const groups = new Map();
+
+    plays.forEach(play => {
+        const key = play.constructor;
+
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+
+        groups.get(key).push(play);
+    });
+
+    return Array.from(groups.values());
+}
+
 exports.process = function (plays) {
-    const erratumPlaysByType = _(plays)
-    .filter(play => play instanceof ErratumPlay)
-    .groupBy(play => play.constructor.name)
-    .values()
-    .value();
+    const erratumPlaysByType = groupByConstructor(plays.filter(play => play instanceof ErratumPlay));
 
     const mergedPlays = _.assign(..._.map(erratumPlaysByType, plays =>
         _(plays)
