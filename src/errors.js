@@ -167,6 +167,11 @@ exports.handler = (error, req, res, next) => {
         return errorResponse(req, res, 400, error.name, `Remediation name cannot be null.`);
     }
 
+    if (error.name === 'SequelizeDatabaseError' && error.parent &&
+        error.parent.constraint === 'remediation_issues_value_overrides_entries') {
+        return errorResponse(req, res, 400, error.name, 'value_overrides must be an object whose keys match var_* and whose values are strings.');
+    }
+
     log.error(error, 'caught internal error');
     errorResponse(req, res, 500, 'INTERNAL_ERROR', 'Internal Server Error');
 };
