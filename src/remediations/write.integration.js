@@ -565,6 +565,41 @@ describe('remediations', function () {
             expect(testPlayNames).toEqual(['Trigger reboot', 'pause', 'ping']);
         });
 
+        test('GET /playbook applies stored value_overrides for excluded vars', async () => {
+            const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
+            const issueId = 'ssg:rhel7|standard|xccdf_org.ssgproject.content_rule_accounts_password_minlen_login_defs';
+
+            const {body} = await request
+            .post('/v1/remediations')
+            .set(auth.testWrite)
+            .send({
+                name: 'Test playbook value_overrides',
+                add: {
+                    issues: [{
+                        id: issueId,
+                        resolution: 'fix',
+                        systems,
+                        value_overrides: {
+                            var_accounts_password_minlen_login_defs: '180',
+                            var_not_excluded: 'nope',
+                            var_missing: 'x'
+                        }
+                    }]
+                }
+            })
+            .expect(201);
+
+            const {text: playbookYaml} = await request
+            .get(`/v1/remediations/${body.id}/playbook`)
+            .set(auth.testWrite)
+            .expect(200);
+
+            expect(playbookYaml).toContain("var_accounts_password_minlen_login_defs: '180'");
+            expect(playbookYaml).toContain('var_not_excluded: keep');
+            expect(playbookYaml).not.toContain('var_missing');
+            expect(playbookYaml).not.toContain('nope');
+        });
+
         test('GET /remediations/{id} returns precedence field in issues', async () => {
             const systems = ['56db4b54-6273-48dc-b0be-41eb4dc87c7f'];
             
