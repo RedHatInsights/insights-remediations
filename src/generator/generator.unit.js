@@ -896,3 +896,27 @@ describe('resolveSystems', function () {
         result[0].hosts.should.deepEqual(['host1.example.com']);
     });
 });
+
+describe('playbookPipeline localhost handling', function () {
+    const controller = require('./generator.controller');
+    const queries = require('../remediations/remediations.queries');
+    const patchman = require('../connectors/patchman');
+
+    const systemId = '68799a02-8be9-11e8-9eb6-529269fb1459';
+
+    test('subscription-refresh play targets localhost, not the real host, when localhost=true', async () => {
+        getSandbox().stub(queries, 'getPlanSystemsDetails').resolves({
+            [systemId]: { id: systemId, hostname: 'host1.example.com', ansible_host: null, display_name: 'Host 1' }
+        });
+        getSandbox().stub(patchman, 'getTemplateSystemIds').resolves(new Set([systemId]));
+
+        const result = await controller.playbookPipeline({
+            issues: [{ id: 'patch-advisory:RHBA-2019:4105', systems: [systemId] }]
+        }, false, true, true);
+
+        result.yaml.should.containEql('refresh subscription-manager');
+        result.yaml.should.containEql('hosts: "localhost"');
+        result.yaml.should.not.containEql(systemId);
+        result.yaml.should.not.containEql('host1.example.com');
+    });
+});

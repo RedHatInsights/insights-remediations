@@ -55,10 +55,12 @@ exports.playbookPipeline = async function ({issues, auto_reboot = true}, remedia
         })
         : Promise.resolve(new Set());
 
+    // In localhost mode every play targets 'localhost' (see below), so the subscription-refresh
+    // play must too, rather than the real hostname/UUID behind a template-managed system id.
     const systemIdToHostMap = new Map();
     issues.forEach(issue => {
         issue.systems.forEach(({id, host}) => {
-            systemIdToHostMap.set(id, host);
+            systemIdToHostMap.set(id, localhost ? 'localhost' : host);
         });
     });
 
