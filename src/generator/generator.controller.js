@@ -98,6 +98,7 @@ exports.playbookPipeline = async function ({issues, auto_reboot = true}, remedia
     trace.event('Aggregate erratum plays...');
     issues = erratumPlayAggregator.process(issues);
 
+    // Add subscriptionRefresh special play if there are any template-managed targets
     if (patchmanSystemIds.length > 0) {
         trace.event('Add subscription-manager refresh play...');
         issues = await addSubscriptionRefreshPlay(issues, templateSystemIdsPromise, systemIdToHostMap);
@@ -150,15 +151,16 @@ exports.generate = errors.async(async function (req, res) {
 /**
  * Resolves system IDs to hostnames by first checking the local systems table,
  * then falling back to Inventory for any missing systems.
- * Adds a `hosts` property to each issue containing the resolved hostnames.
+ * Does not mutate the issue objects passed in; returns new issue objects with a `hosts` property
+ * containing the resolved hostnames.
  *
  * @param {Array} issues - Array of issue objects, each containing a `systems` array of system IDs
  * @param {boolean} strict - Controls error handling for missing systems:
  *   - true (default): Throws UNKNOWN_SYSTEM error if any system ID is not found
  *   - false: Filters out missing systems from hosts and removes issues with no valid systems/hosts
  *
- * Returns the issues array with `hosts` added. Issues with no valid hosts are removed (strict=false only).
- * Systems fetched from Inventory are stored locally for future lookups.
+ * Returns a new array of new issue objects with `hosts` added. Issues with no valid hosts are
+ * removed (strict=false only). Systems fetched from Inventory are stored locally for future lookups.
  */
 exports.resolveSystems = async function (issues, strict = true) {
     trace.enter('generator.controller.resolveSystems');
@@ -181,13 +183,15 @@ exports.resolveSystems = async function (issues, strict = true) {
 
     // Build issue.hosts from resolved system ids: ansible_host → hostname → system id
     // Skip system ids that weren't found in the local systems table or Inventory
+    // Construct new issue objects rather than mutating the ones passed in
     trace.event('Filter systems and map to hosts...');
-    _.forEach(issues, issue => {
+    issues = issues.map(issue => ({
+        ...issue,
         // eslint-disable-next-line security/detect-object-injection
-        issue.hosts = issue.systems
+        hosts: issue.systems
             .filter(id => id in systems)
-            .map(id => systems[id].ansible_host || systems[id].hostname || id);
-    });
+            .map(id => systems[id].ansible_host || systems[id].hostname || id)
+    }));
 
     // Remove issues that have no issue.hosts after filtering
     // For strict=true this is a no-op since no systems should have been filtered out

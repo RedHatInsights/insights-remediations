@@ -863,4 +863,18 @@ describe('resolveSystems', function () {
 
         result[0].hosts.should.deepEqual(['ansible1.example.com']);
     });
+
+    test('does not mutate the issue objects passed in', async () => {
+        const issues = [{ id: 'test:ping', systems: [system1Id] }];
+
+        queriesStub.resolves({
+            [system1Id]: { id: system1Id, hostname: 'host1.example.com', ansible_host: null, display_name: 'Host 1' }
+        });
+
+        const result = await controller.resolveSystems(issues, true);
+
+        issues[0].should.not.have.property('hosts');
+        result[0].should.not.equal(issues[0]);
+        result[0].hosts.should.deepEqual(['host1.example.com']);
+    });
 });
