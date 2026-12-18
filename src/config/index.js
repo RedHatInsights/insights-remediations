@@ -171,7 +171,8 @@ function Config() {
 
         patchman: {
             impl: env.PATCHMAN_IMPL,
-            revalidationInterval: parseIntEnv('PATCHMAN_REVALIDATION_INTERVAL', 60 * 60 * 12) // 12 hours
+            revalidationInterval: parseIntEnv('PATCHMAN_REVALIDATION_INTERVAL', 60 * 60 * 12), // 12 hours
+            systemIdBatchSize: parseIntEnv('PATCHMAN_SYSTEM_ID_BATCH_SIZE', 100)
         },
 
         rbac: {
