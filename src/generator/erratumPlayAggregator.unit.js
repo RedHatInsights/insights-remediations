@@ -47,4 +47,17 @@ describe('erratumPlayAggregator', () => {
         expect(result).toContain(erratumPlay);
         expect(result).toContain(packagePlay);
     });
+
+    // an unrecognized issueType falls back to PackageErratumPlay, so it should
+    // still aggregate with genuine "package" plays targeting the same hosts
+    test('aggregates an unrecognized issueType with genuine package plays', () => {
+        const hosts = ['host1'];
+        const packagePlay = buildErratumPlay('bash-5.1.8-1.el9', 'package', hosts);
+        const unknownPlay = buildErratumPlay('vim-9.0-1.el9', 'some-future-type', hosts);
+
+        const result = erratumPlayAggregator.process([packagePlay, unknownPlay]);
+
+        expect(result).toHaveLength(1);
+        expect(result[0].issues).toBe('bash-5.1.8-1.el9 vim-9.0-1.el9');
+    });
 });
