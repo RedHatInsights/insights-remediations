@@ -29,7 +29,7 @@ const REMEDIATION_ATTRIBUTES = [
     'updated_by',
     'updated_at'
 ];
-const ISSUE_ATTRIBUTES = ['issue_id', 'resolution', 'precedence'];
+const ISSUE_ATTRIBUTES = ['issue_id', 'resolution', 'precedence', 'value_overrides'];
 const PLAYBOOK_RUN_ATTRIBUTES = [
     'id',
     'status',
