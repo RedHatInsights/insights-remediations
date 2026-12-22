@@ -124,6 +124,7 @@ exports[`Configuration Verify app-common-js function 1`] = `
     "host": "http://localhost:8080",
     "impl": undefined,
     "revalidationInterval": 43200,
+    "systemIdBatchSize": 100,
   },
   "path": {
     "app": "remediations",
